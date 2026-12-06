@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+build/
+dist/
+.build/
+.dist/
+release/
+*.spec.bak
+*.lnk
+.downloaded_archive.txt
+*.part
+*.ytdl

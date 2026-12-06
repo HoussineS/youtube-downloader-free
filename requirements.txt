@@ -1,0 +1,6 @@
+customtkinter
+yt-dlp
+imageio-ffmpeg
+pytest
+pyinstaller
+pillow

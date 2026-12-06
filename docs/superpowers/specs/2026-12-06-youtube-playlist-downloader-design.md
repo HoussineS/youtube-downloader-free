@@ -13,7 +13,8 @@ Build a fast, reliable Windows desktop application for downloading YouTube playl
 - **Desktop GUI:** `customtkinter` (modern dark/light Windows UI, lightweight, native file dialogs)
 - **Downloader Engine:** `yt-dlp` Python API
 - **Video/Audio Merging:** `imageio-ffmpeg` (bundles a working `ffmpeg.exe` binary automatically so 1080p/1440p/4K adaptive video + audio streams merge cleanly into `.mp4` without requiring a manual system `PATH` install)
-- **Launcher:** `launch.bat` inside the project folder + a Windows Desktop shortcut (`YouTube Playlist Downloader.lnk`)
+- **Launcher:** `launch.bat` inside the project folder + a Windows Desktop shortcut (`Youtube downloader.lnk`)
+- **Packaging:** PyInstaller one-file executable (`Youtube downloader.exe`) with bundled FFmpeg.
 - **Testing:** `pytest` (or `unittest`)
 
 ## 3. Architecture & Module Boundaries
@@ -46,9 +47,11 @@ The application is split into focused modules with clear interfaces:
     - When `height > 0`: uses `format = f"bestvideo[height<={height}][fps<={max_fps}]+bestaudio/best[height<={height}]"` (with `merge_output_format = "mp4"`, preferring H.264/AAC or best streams merged to `.mp4` so highest resolutions like 1080p60/1440p/4K work seamlessly).
     - When `height == 0` (Audio Only): uses `bestaudio/best` with `FFmpegExtractAudio` (`m4a`).
     - Output template: `<output_dir>/<index:0{padding}d> - %(title)s.%(ext)s`.
-    - Resume/skip support: `download_archive` file (`.downloaded_archive.txt` inside `output_dir`) and `ignoreerrors=False` per single video call handled in our loop so each video's status (`Downloading`, `Done`, `Skipped`, `Error`) updates accurately.
+    - Throughput tuning: parallel fragment downloads, larger HTTP chunks and buffers, retry budgets, and file-access retries.
+    - Collision-safe output: an existing file receives a numbered suffix such as `(1)` or `(2)` instead of being overwritten.
+    - Resume support: yt-dlp keeps `.part` files and continues them with `continuedl=True` after Pause, Stop, or an interrupted connection.
   - `download_playlist(playlist, quality_option, output_dir, on_video_start, on_video_progress, on_video_done, cancel_event)`:
-    - Iterates through playlist videos in order, skipping unavailable or already-downloaded items.
+    - Iterates through playlist videos in order, skipping unavailable items and preserving existing files with numbered suffixes.
     - Checks `cancel_event` inside `yt-dlp`'s `progress_hook` (raising a custom `DownloadCancelled` exception) so clicking **Stop** interrupts promptly without corrupting finished files.
 
 ### 3.3 `app_ui.py` & `main.py` (Desktop GUI)
@@ -60,7 +63,7 @@ The application is split into focused modules with clear interfaces:
   3. **Output Folder Row:** Path display (defaults to `C:\Users\Lenovo\Downloads\<Playlist Title>` once loaded, or `C:\Users\Lenovo\Downloads` initially) + **Browse...** button + **Open Folder** button.
   4. **Video Queue List (`CTkScrollableFrame`):** Read-only ordered list showing `#` (`01`, `02`...), title, duration, and live status badge (`Ready`, `Downloading 45%`, `Done`, `Skipped`, `Unavailable`, `Error`).
   5. **Download Controls & Progress Footer:**
-     - **Download Playlist** button (switches to/paired with **Stop** button during active download).
+     - **Download Playlist** button with **Pause**, **Resume**, and **Stop** controls during active download.
      - Overall progress bar (`3 / 15 videos`) + current video progress bar (`45% • 8.4 MB/s • ETA 00:12`).
      - Status message bar for clear feedback and error reporting.
 - **Threading:** All network inspection and downloads run in daemon worker threads; UI updates are dispatched safely to the main Tkinter thread via `self.after(0, ...)`.
@@ -69,7 +72,10 @@ The application is split into focused modules with clear interfaces:
 
 - **Empty/invalid URL or unreachable playlist:** Shows a clear inline error message and keeps controls enabled so the user can fix the URL and retry.
 - **Private/deleted videos inside a playlist:** Marked `Unavailable` in the list and skipped automatically so remaining exam lectures still download.
-- **Interrupted connection / user stops mid-playlist:** Completed videos remain saved and recorded in `.downloaded_archive.txt`; clicking **Download Playlist** again skips finished videos and resumes cleanly.
+- **Interrupted connection / user stops mid-playlist:** Completed videos remain saved; clicking **Download Playlist** again downloads selected videos again without overwriting existing files.
+- **Pause / resume:** Pause preserves the active partial file and Resume continues it from its saved byte position; completed earlier playlist items are not downloaded again during the resume action.
+- **Cancel cleanup:** Confirmed cancellation removes the active `.part` and intermediate files. Successful video downloads keep the final `.mp4` only.
+- **Temporary-file visibility:** Windows hides active partial/intermediate files; final media is made visible after cleanup.
 - **`ffmpeg` missing or merge issue:** Handled via `imageio-ffmpeg` dependency; verified at startup/download time with a clear message if missing.
 
 ## 5. Testing & Verification
@@ -80,3 +86,4 @@ The application is split into focused modules with clear interfaces:
 - **Manual Launch Verification:**
   - Verify `app_ui.py` / `main.py` launches cleanly without errors on Python 3.13.
   - Verify `launch.bat` and the Windows Desktop shortcut launch the app cleanly.
+  - Build with `build_windows.ps1` to produce `dist\Youtube downloader.exe` and its shortcut.
