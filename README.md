@@ -4,6 +4,8 @@ A Windows desktop YouTube video and playlist downloader built with CustomTkinter
 
 ## Features
 
+-- you have a widows app
+
 - Downloads individual videos or complete playlists in playlist order.
 - Shows available qualities and estimated total sizes before downloading.
 - Uses parallel fragment requests, larger buffers, retries, and resumable partial downloads for better throughput and reliability.
