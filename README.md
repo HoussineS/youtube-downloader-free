@@ -4,7 +4,7 @@ A Windows desktop YouTube video and playlist downloader built with CustomTkinter
 
 ## Features
 
--- you have a widows app
+- Windows desktop app with a bundled, dependency-free installer.
 
 - Downloads individual videos or complete playlists in playlist order.
 - Shows available qualities and estimated total sizes before downloading.
@@ -18,6 +18,14 @@ A Windows desktop YouTube video and playlist downloader built with CustomTkinter
 - Bundles FFmpeg through `imageio-ffmpeg` for high-resolution video/audio merging.
 - Uses a custom app logo on the `.exe`, installer, and Windows shortcuts.
 - Handles unavailable/private playlist entries without stopping the rest of the queue.
+
+## Download
+
+[Download the latest Windows installer](https://github.com/HoussineS/youtube-downloader-free/releases/latest/download/Youtube%20downloader%20Setup.exe)
+
+The download is one `.exe` file. It includes the application and its dependencies and creates the app shortcuts automatically. The link always targets the newest published GitHub Release.
+
+[View all GitHub Releases](https://github.com/HoussineS/youtube-downloader-free/releases)
 
 ## Run from source
 
