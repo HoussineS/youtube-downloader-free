@@ -57,7 +57,7 @@ This creates `release\Youtube downloader Setup.exe`. The release folder contains
 
 ## Publish to GitHub
 
-Commit the source files, tests, build scripts, installer script, spec file, and README. Do not commit `.venv`, `build`, or `dist`; they are ignored. Attach `Youtube downloader Setup.exe` (or the standalone `Youtube downloader.exe`) to a GitHub Release so users can download one file and install/run the app without any dependencies.
+The final installer is stored at `release\Youtube downloader Setup.exe` with Git LFS, while build folders and temporary files remain ignored. When publishing a newer build, replace that installer, commit the LFS pointer, and push it to `main`; the download link above will then serve the newest version.
 
 ## Tests
 
