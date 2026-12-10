@@ -2,6 +2,16 @@
 
 A Windows desktop YouTube video and playlist downloader built with CustomTkinter and yt-dlp.
 
+## Screenshots
+
+### Downloading a video
+
+![Youtube downloader downloading a video](assets/app%20_images/downloading.png)
+
+### Loading video and playlist qualities
+
+![Youtube downloader quality selection](assets/app%20_images/load_and_all_quality.png)
+
 ## Features
 
 - Windows desktop app with a bundled, dependency-free installer.
