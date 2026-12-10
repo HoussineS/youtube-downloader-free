@@ -21,9 +21,9 @@ A Windows desktop YouTube video and playlist downloader built with CustomTkinter
 
 ## Download
 
-[Download the latest Windows installer](https://github.com/HoussineS/youtube-downloader-free/releases/latest/download/Youtube%20downloader%20Setup.exe)
+[Download the latest Windows installer](https://github.com/HoussineS/youtube-downloader-free/raw/refs/heads/main/release/Youtube%20downloader%20Setup.exe?download=1)
 
-The download is one `.exe` file. It includes the application and its dependencies and creates the app shortcuts automatically. The link always targets the newest published GitHub Release.
+The download is one `.exe` file. It includes the application and its dependencies and creates the app shortcuts automatically. The link always targets the newest installer committed to the `main` branch.
 
 [View all GitHub Releases](https://github.com/HoussineS/youtube-downloader-free/releases)
 
